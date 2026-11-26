@@ -1,0 +1,32 @@
+{
+  "name": "@queueforge/shared",
+  "version": "1.0.0",
+  "private": true,
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:push": "prisma db push",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.4.0",
+    "zod": "^3.24.1",
+    "bullmq": "^5.37.0",
+    "ioredis": "^5.5.0"
+  },
+  "devDependencies": {
+    "prisma": "^6.4.0",
+    "typescript": "~5.7.3"
+  },
+  "prisma": {
+    "schema": "./prisma/schema.prisma"
+  }
+}

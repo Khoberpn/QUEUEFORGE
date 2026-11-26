@@ -1,0 +1,21 @@
+npm warn deprecated cron-parser@4.9.0: v4 is no longer maintained, upgrade to v5
+npm warn deprecated node-abort-controller@3.1.1: This package is no longer needed on supported Node.js versions. Node.js 16+ includes AbortController and AbortSignal as built-in globals. All Node.js versions requiring this polyfill are end-of-life. Use the built-in globals instead.
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+npm warn cleanup Failed to remove some directories [
+npm warn cleanup   [
+npm warn cleanup     '\\\\?\\D:\\30 DAY 30 PROJECT\\02 QUEUEFORGE\\node_modules\\@fastify',
+npm warn cleanup     [Error: EPERM: operation not permitted, rmdir 'D:\30 DAY 30 PROJECT\02 QUEUEFORGE\node_modules\@fastify\static\test\static\deep\path\for\test\purpose'] {
+npm warn cleanup       errno: -4048,
+npm warn cleanup       code: 'EPERM',
+npm warn cleanup       syscall: 'rmdir',
+npm warn cleanup       path: 'D:\\30 DAY 30 PROJECT\\02 QUEUEFORGE\\node_modules\\@fastify\\static\\test\\static\\deep\\path\\for\\test\\purpose'
+npm warn cleanup     }
+npm warn cleanup   ]
+npm warn cleanup ]
+npm error code ECONNRESET
+npm error network aborted
+npm error network This is a problem related to network connectivity.
+npm error network In most cases you are behind a proxy or have bad network settings.
+npm error network
+npm error network If you are behind a proxy, please make sure that the 'proxy' config is set properly.  See: 'npm help config'
+npm error A complete log of this run can be found in: C:\Users\Asus\AppData\Local\npm-cache\_logs\2026-11-26T07_54_10_799Z-debug-0.log

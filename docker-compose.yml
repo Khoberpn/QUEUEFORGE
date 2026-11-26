@@ -1,0 +1,125 @@
+# QUEUEFORGE — Docker Compose orchestration
+#
+#   docker compose up --build
+#
+# Services:
+#   postgres   — PostgreSQL 16 (application metadata & audit history)
+#   redis      — Redis 7 (BullMQ queue storage & coordination)
+#   api        — Fastify REST API (producer + QueueEvents observer + SSE)
+#   worker     — BullMQ background worker (independent process)
+#   frontend   — Next.js dashboard
+#
+# Internal network: queueforge
+# Public ports: api 3001, frontend 3000
+
+name: queueforge
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: queueforge-postgres
+    environment:
+      POSTGRES_USER: queueforge
+      POSTGRES_PASSWORD: queueforge
+      POSTGRES_DB: queueforge
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - queueforge_postgres_data:/var/lib/postgresql/data/pgdata
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["pg_isready", "-U", "queueforge", "-d", "queueforge"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - queueforge
+
+  redis:
+    image: redis:7-alpine
+    container_name: queueforge-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - queueforge_redis_data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - queueforge
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    container_name: queueforge-api
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://queueforge:queueforge@postgres:5432/queueforge
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      API_URL: http://api:3001
+      FRONTEND_URL: http://localhost:3000
+      LOG_LEVEL: info
+      PORT: "3001"
+    ports:
+      - "3001:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - queueforge
+
+  worker:
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    container_name: queueforge-worker
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://queueforge:queueforge@postgres:5432/queueforge
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      QUEUE_NAME: queueforge:jobs
+      CONCURRENCY: "5"
+      WORKER_NAME: worker-1
+      LOG_LEVEL: info
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_started
+    networks:
+      - queueforge
+
+  frontend:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    container_name: queueforge-frontend
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: http://api:3001
+      PORT: "3000"
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_started
+    networks:
+      - queueforge
+
+networks:
+  queueforge:
+    driver: bridge
+
+volumes:
+  queueforge_postgres_data:
+  queueforge_redis_data:
